@@ -1,5 +1,7 @@
 # Journal App — Frontend
 
+[![Frontend CI](https://github.com/sohamCodes9161/journal-app-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/sohamCodes9161/journal-app-frontend/actions/workflows/ci.yml)
+
 A modern, multi-theme personal journaling, task execution, and behavioral analytics web application built with **React 19**, **Vite**, **Tailwind CSS**, and **Recharts**. Designed with a feature-sliced architecture and dynamic CSS variable theming.
 
 ---
