@@ -1,8 +1,14 @@
 import React from "react";
+import { motion } from "framer-motion";
 import { useAnalytics } from "../hooks/useAnalytics";
 import { AnalyticsSummary } from "../components/AnalyticsSummary";
 import { SpatialBurden } from "../components/SpatialBurden";
+import { ExecutionVelocityChart } from "../components/ExecutionVelocityChart";
 import { TimelineMatrix } from "../components/TimelineMatrix";
+import {
+  analyticsContainerVariants,
+  analyticsSectionVariants,
+} from "../utils/analyticsMotion";
 
 export const AnalyticsPage = () => {
   const { range, setRange, data, isLoading, error } = useAnalytics("week");
@@ -29,15 +35,15 @@ export const AnalyticsPage = () => {
   const { summary, mindset, spatialDistribution, timeline } = data;
 
   return (
-    /* 
-      1. h-full: Ensures the container fills the available layout space.
-      2. overflow-y-auto: Enables internal scrolling when content exceeds height.
-      3. pb-24: Provides extra bottom padding to prevent the fixed nav from hiding content.
-    */
     <div className="h-full overflow-y-auto px-4 py-8 pb-24 text-[var(--text-primary)] antialiased selection:bg-[var(--accent-primary)]/30">
       <div className="max-w-5xl mx-auto space-y-8">
         {/* HEADER CONTROLS */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-default)] pb-6">
+        <motion.div
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-default)] pb-6"
+        >
           <div>
             <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
               Workspace Insights
@@ -48,102 +54,80 @@ export const AnalyticsPage = () => {
             </p>
           </div>
 
-          {/* Premium Segmented Controls */}
+          {/* Animated Segmented Controls */}
           <div className="flex items-center self-start sm:self-center bg-[var(--surface-secondary)] border border-[var(--border-subtle)] p-1 rounded-xl shadow-inner backdrop-blur-md">
-            <button
-              onClick={() => setRange("week")}
-              className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 ${
-                range === "week"
-                  ? "bg-[var(--surface-elevated)] text-[var(--text-primary)] shadow-sm border border-[var(--border-default)]"
-                  : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
-              }`}
-            >
-              7 Days
-            </button>
-            <button
-              onClick={() => setRange("month")}
-              className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 ${
-                range === "month"
-                  ? "bg-[var(--surface-elevated)] text-[var(--text-primary)] shadow-sm border border-[var(--border-default)]"
-                  : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
-              }`}
-            >
-              30 Days
-            </button>
-          </div>
-        </div>
-
-        {/* CORE PERFORMANCE METRICS MODULE */}
-        <AnalyticsSummary summary={summary} mindset={mindset} />
-
-        {/* GRID LAYOUT: COGNITIVE BURDEN & ANALYTICS TREND LINES */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-1">
-            <SpatialBurden distribution={spatialDistribution} />
-          </div>
-
-          {/* Dynamic Visual Distribution Canvas */}
-          <div className="lg:col-span-2 p-6 rounded-2xl bg-[var(--surface-secondary)] border border-[var(--border-default)] backdrop-blur-sm flex flex-col justify-between min-h-[220px]">
-            <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[var(--text-muted)] block font-bold">
-                Execution Velocity Map
-              </span>
-              <p className="text-xs text-[var(--text-secondary)] mt-1">
-                Visualizing task clearance throughput ratio relative to priority
-                focus targets.
-              </p>
-            </div>
-
-            {/* Elegant SVG Native Trendline Visualization */}
-            <div className="h-24 w-full mt-4 flex items-end relative px-2">
-              <svg
-                className="w-full h-full overflow-visible"
-                viewBox="0 0 100 30"
-                preserveAspectRatio="none"
-              >
-                <defs>
-                  <linearGradient id="velocityGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop
-                      offset="0%"
-                      stopColor="var(--accent-primary, #8b5cf6)"
-                      stopOpacity="0.25"
+            {[
+              { id: "week", label: "7 Days" },
+              { id: "month", label: "30 Days" },
+            ].map((tab) => {
+              const isSelected = range === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setRange(tab.id)}
+                  className={`relative px-4 py-1.5 text-xs font-semibold rounded-lg transition-colors duration-200 ${
+                    isSelected
+                      ? "text-[var(--text-primary)]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="activeRangePill"
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 32,
+                      }}
+                      className="absolute inset-0 rounded-lg bg-[var(--surface-elevated)] shadow-sm border border-[var(--border-default)]"
                     />
-                    <stop
-                      offset="100%"
-                      stopColor="var(--accent-primary, #8b5cf6)"
-                      stopOpacity="0.0"
-                    />
-                  </linearGradient>
-                </defs>
-                <path
-                  d={`M 0,30 L 0,${30 - (summary.completionRate || 40) / 4} Q 30,${30 - (summary.northStarSuccessRate || 50) / 4.5} 60,${25 - (summary.completionRate || 40) / 5} T 100,${30 - (summary.northStarSuccessRate || 50) / 3.8} L 100,30 Z`}
-                  fill="url(#velocityGrad)"
-                />
-                <path
-                  d={`M 0,${30 - (summary.completionRate || 40) / 4} Q 30,${30 - (summary.northStarSuccessRate || 50) / 4.5} 60,${25 - (summary.completionRate || 40) / 5} T 100,${30 - (summary.northStarSuccessRate || 50) / 3.8}`}
-                  fill="none"
-                  stroke="var(--accent-primary, #a78bfa)"
-                  strokeWidth="1.2"
-                  strokeLinecap="round"
-                />
-              </svg>
-              <div className="absolute inset-0 flex justify-between pointer-events-none items-center opacity-10">
-                <div className="w-full h-[1px] bg-[var(--text-primary)]" />
-              </div>
-            </div>
-
-            <div className="flex justify-between items-center text-[10px] font-mono text-[var(--text-muted)] pt-3 border-t border-[var(--border-subtle)] mt-2">
-              <span>START OF PERIOD</span>
-              <span className="text-[var(--text-secondary)] font-semibold text-xs">
-                Clearance Cap: {summary.completionRate || 0}%
-              </span>
-              <span>CURRENT HORIZON</span>
-            </div>
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
-        </div>
+        </motion.div>
 
-        {/* CONTINUOUS BEHAVIORAL ALIGNMENT GRID */}
-        <TimelineMatrix timeline={timeline} />
+        {/* STAGGERED DASHBOARD BODY */}
+        <motion.div
+          key={range}
+          variants={analyticsContainerVariants}
+          initial="hidden"
+          animate="visible"
+          className="space-y-8"
+        >
+          {/* ROW 1: CORE PERFORMANCE METRICS MODULE */}
+          <motion.div variants={analyticsSectionVariants}>
+            <AnalyticsSummary summary={summary} mindset={mindset} />
+          </motion.div>
+
+          {/* ROW 2: COGNITIVE BURDEN DONUT & EXECUTION VELOCITY AREA CHART */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <motion.div
+              variants={analyticsSectionVariants}
+              className="lg:col-span-1"
+            >
+              <SpatialBurden distribution={spatialDistribution} />
+            </motion.div>
+
+            <motion.div
+              variants={analyticsSectionVariants}
+              className="lg:col-span-2"
+            >
+              <ExecutionVelocityChart
+                timeline={timeline}
+                summary={summary}
+                range={range}
+              />
+            </motion.div>
+          </div>
+
+          {/* ROW 3: CONTINUOUS BEHAVIORAL ALIGNMENT & MOOD CORRELATION */}
+          <motion.div variants={analyticsSectionVariants}>
+            <TimelineMatrix timeline={timeline} range={range} />
+          </motion.div>
+        </motion.div>
       </div>
     </div>
   );
