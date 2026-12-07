@@ -1,3 +1,5 @@
+function formatRelativeTime(dateInput) {
+  const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
   const now = new Date();
   const diffInSeconds = Math.floor((now - date) / 1000);
 

@@ -1,5 +1,3 @@
-export const themes = {
-  "midnight-ink": midnightInk,
-  "warm-paper": warmPaper,
-  "forest-mist": forestMist,
-};
+import { THEMES } from "@/theme/themes";
+
+export const themes = THEMES;

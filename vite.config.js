@@ -10,4 +10,11 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+
+  test: {
+    globals: true,
+    environment: "jsdom",
+    setupFiles: "./test/setupTests.js",
+    include: ["test/**/*.{test,spec}.{js,jsx}"],
+  },
 });
